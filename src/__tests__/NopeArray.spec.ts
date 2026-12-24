@@ -59,6 +59,22 @@ describe('#NopeArray', () => {
       ).toBe('ofError');
     });
 
+    it('should return error message for an entry whose falsy values do not pass the primitive validation', async () => {
+      expect(Nope.array<any>().of(Nope.number().atLeast(4), 'ofError').validate([6, 0])).toBe(
+        'ofError',
+      );
+      expect(Nope.array<any>().of(Nope.string().required(), 'ofError').validate(['a', ''])).toBe(
+        'ofError',
+      );
+      expect(Nope.array<any>().of(Nope.boolean().true(), 'ofError').validate([true, false])).toBe(
+        'ofError',
+      );
+
+      expect(
+        await Nope.array<any>().ofAsync(Nope.number().atLeast(4), 'ofError').validateAsync([6, 0]),
+      ).toBe('ofError');
+    });
+
     it('should return undefined for an entry whose values are all of the required of', async () => {
       expect(Nope.array<any>().of(Nope.number().atMost(3)).validate([1, 2, 3])).toBe(undefined);
       expect(
