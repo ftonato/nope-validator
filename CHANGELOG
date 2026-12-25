@@ -1,3 +1,8 @@
+1.2.4
+
+Security 🔒
+- Fixed excessive processing time in `string().url()` when validating certain malformed URLs.
+
 1.2.3
 
 Fixes 🔨
