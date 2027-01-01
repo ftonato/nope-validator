@@ -688,4 +688,52 @@ describe('#NopeObject', () => {
       });
     });
   });
+
+  describe('#undefined and null input', () => {
+    it('should return undefined for optional fields when input is undefined or null', async () => {
+      const schema = Nope.object().shape({
+        a: Nope.string(),
+      });
+
+      await validateSyncAndAsync(schema, undefined, undefined);
+      await validateSyncAndAsync(schema, null, undefined);
+      expect(schema.validate()).toBe(undefined);
+      expect(await schema.validateAsync()).toBe(undefined);
+    });
+
+    it('should validate required fields when input is undefined', async () => {
+      const schema = Nope.object().shape({
+        a: Nope.string().required('required'),
+      });
+
+      await validateSyncAndAsync(schema, undefined, { a: 'required' });
+    });
+
+    it('should allow an omitted nested object with optional fields', async () => {
+      const schema = Nope.object().shape({
+        email: Nope.string().email().required(),
+        options: Nope.object().shape({
+          a: Nope.boolean(),
+          b: Nope.boolean(),
+        }),
+      });
+
+      await validateSyncAndAsync(schema, { email: 'something@something.com' }, undefined);
+      await validateSyncAndAsync(
+        schema,
+        { email: 'something@something.com', options: { a: true, b: false } },
+        undefined,
+      );
+    });
+
+    it('should handle stripUnknown and noUnknown with undefined or null', async () => {
+      const stripped = Nope.object().shape({ a: Nope.string() }).stripUnknown();
+      await validateSyncAndAsync(stripped, undefined, undefined);
+      await validateSyncAndAsync(stripped, null, undefined);
+
+      const strict = Nope.object().shape({ a: Nope.string() }).noUnknown();
+      await validateSyncAndAsync(strict, undefined, undefined);
+      await validateSyncAndAsync(strict, null, undefined);
+    });
+  });
 });
