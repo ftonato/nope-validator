@@ -336,6 +336,16 @@ describe('#NopeArray', () => {
         'ab' as any,
         'Must have exactly 2 items',
       );
+      await validateSyncAndAsync(
+        Nope.array<string>().of(Nope.string()),
+        1 as any,
+        'One or more elements are of invalid type',
+      );
+      await validateSyncAndAsync(
+        Nope.array<string>().ofAsync(Nope.string()),
+        1 as any,
+        'One or more elements are of invalid type',
+      );
     });
 
     it('should reject arrays with invalid child items', async () => {

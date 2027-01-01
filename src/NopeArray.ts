@@ -100,6 +100,10 @@ export class NopeArray<T> implements Validatable<T[]> {
         return;
       }
 
+      if (!Array.isArray(entry)) {
+        return message;
+      }
+
       if (entry.some((value) => primitive.getType() !== typeof value)) {
         return message;
       }
@@ -123,6 +127,10 @@ export class NopeArray<T> implements Validatable<T[]> {
     const rule: Rule<T[]> = (entry) => {
       if (isNil(entry)) {
         return;
+      }
+
+      if (!Array.isArray(entry)) {
+        return message;
       }
 
       if (entry.some((value) => primitive.getType() !== typeof value)) {

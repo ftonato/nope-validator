@@ -105,8 +105,10 @@ export class NopeObject {
 
       let unknownKeys = false;
 
-      for (const key in entry) {
-        unknownKeys = unknownKeys || !(key in this.objectShape);
+      if (entry != null && typeof entry === 'object') {
+        for (const key in entry) {
+          unknownKeys = unknownKeys || !(key in this.objectShape);
+        }
       }
 
       if (unknownKeys) {
@@ -119,7 +121,11 @@ export class NopeObject {
     return this;
   }
 
-  private _strip(entry: AnyObject): AnyObject {
+  private _strip(entry?: AnyObject | null): AnyObject | null | undefined {
+    if (entry == null || typeof entry !== 'object') {
+      return entry;
+    }
+
     const result: AnyObject = {};
 
     for (const key in this.objectShape) {
@@ -136,23 +142,23 @@ export class NopeObject {
     return result;
   }
 
-  public isValid(entry: AnyObject, context?: Context): Promise<boolean> {
+  public isValid(entry?: AnyObject | null, context?: Context): Promise<boolean> {
     return this.validateAsync(entry, context).then((error: any) => !error);
   }
 
   public isValidSync(
-    entry: AnyObject,
+    entry?: AnyObject | null,
     context?: AnyObject | null,
     options?: ValidateOptions,
   ): boolean {
     return !this.validate(entry, context, options);
   }
 
-  public validate(entry: AnyObject, context?: AnyObject | null, options?: ValidateOptions) {
+  public validate(entry?: AnyObject | null, context?: AnyObject | null, options?: ValidateOptions) {
     const input = this._stripUnknown ? this._strip(entry) : entry;
 
     for (const rule of this.validationRules) {
-      const localErrors = rule(input);
+      const localErrors = rule(input as AnyObject);
 
       if (localErrors) {
         return localErrors;
@@ -167,7 +173,8 @@ export class NopeObject {
 
     for (const key in this.objectShape) {
       const validator = this.objectShape[key];
-      const error = validator.validate(input[key], ctx, options);
+      const value = input != null && typeof input === 'object' ? input[key] : undefined;
+      const error = validator.validate(value, ctx, options);
 
       if (error) {
         areErrors = true;
@@ -191,7 +198,7 @@ export class NopeObject {
   }
 
   public validateAsync(
-    entry: AnyObject,
+    entry?: AnyObject | null,
     context?: Context,
     options?: Omit<ValidateOptions, 'abortEarly'>,
   ) {
@@ -209,7 +216,8 @@ export class NopeObject {
 
       for (const key in this.objectShape) {
         const validator = this.objectShape[key];
-        const error = validator.validateAsync(input[key], ctx, options);
+        const value = input != null && typeof input === 'object' ? input[key] : undefined;
+        const error = validator.validateAsync(value, ctx, options);
 
         keys.push(key);
         results.push(error);
